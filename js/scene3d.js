@@ -492,23 +492,26 @@ function buildResistor(comp, pins, topY, metalMat) {
   const bodyY = topY + 0.24;
 
   const bands = getResistorBands(comp);
-  const tex = makeCanvasTexture(256, 64, (ctx, w, h) => {
+  // CylinderGeometry U wraps around the circumference; V runs along the length.
+  // Draw horizontal bands along height (V) so they wrap as circular rings around the body.
+  const tex = makeCanvasTexture(64, 256, (ctx, w, h) => {
     ctx.fillStyle = '#dec8a2';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle shading lines for ceramic feel
+    // Subtle longitudinal ceramic highlight variation
     const shade = ctx.createLinearGradient(0, 0, 0, h);
-    shade.addColorStop(0, 'rgba(255,255,255,0.22)');
-    shade.addColorStop(0.5, 'rgba(255,255,255,0.0)');
-    shade.addColorStop(1, 'rgba(90,65,30,0.22)');
+    shade.addColorStop(0, 'rgba(90,65,30,0.14)');
+    shade.addColorStop(0.18, 'rgba(255,255,255,0.08)');
+    shade.addColorStop(0.82, 'rgba(255,255,255,0.08)');
+    shade.addColorStop(1, 'rgba(90,65,30,0.14)');
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, w, h);
 
-    const positions = [0.22, 0.37, 0.52, 0.78];
-    const widths = [0.075, 0.075, 0.075, 0.065];
+    const positions = [0.19, 0.34, 0.49, 0.76];
+    const widths = [0.085, 0.085, 0.085, 0.07];
     bands.forEach((col, i) => {
       ctx.fillStyle = col;
-      ctx.fillRect(w * positions[i], 0, w * widths[i], h);
+      ctx.fillRect(0, h * positions[i], w, h * widths[i]);
     });
   });
 
