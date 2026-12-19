@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f6f9" />
+  <title>SCR Motor Speed Control</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewport" aria-label="3D breadboard circuit view"></div>
+
+  <!-- Top compact floating bar -->
+  <header class="top-bar" role="banner">
+    <div class="brand">
+      <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+      <h1 class="app-title">SCR Motor Speed Control</h1>
+    </div>
+
+    <div class="top-actions">
+      <button
+        type="button"
+        id="btn-power"
+        class="btn-pill btn-power is-on"
+        aria-pressed="true"
+        title="Toggle circuit power"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v9" />
+          <path d="M6.8 6.4a8 8 0 1 0 10.4 0" />
+        </svg>
+        <span id="power-label">ON</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-scope"
+        class="btn-pill is-active"
+        aria-pressed="true"
+        aria-controls="scope-panel"
+        title="Toggle oscilloscope"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <polyline points="2 12 6 12 9 5 13 19 16 12 22 12" />
+        </svg>
+        <span class="btn-text">Scope</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-reset"
+        class="btn-icon"
+        aria-label="Reset camera view"
+        title="Reset view"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating selected-part pill (hidden until a 3D part is selected) -->
+  <aside id="part-pill" class="part-pill" hidden aria-live="polite">
+    <span class="part-pill-text" id="part-pill-text"></span>
+    <button
+      type="button"
+      id="btn-close-part"
+      class="part-pill-close"
+      aria-label="Close component info"
+    >&times;</button>
+  </aside>
+
+  <!-- Compact floating oscilloscope panel -->
+  <section id="scope-panel" class="scope-panel" aria-label="Oscilloscope">
+    <div class="scope-header">
+      <div class="scope-title-wrap">
+        <span class="scope-title">Oscilloscope</span>
+      </div>
+      <div class="scope-chips" role="group" aria-label="Oscilloscope channels">
+        <button type="button" id="chip-cha" class="chip chip-cha is-active" aria-pressed="true" title="SCR Anode (Probe A)">Ch A</button>
+        <button type="button" id="chip-chb" class="chip chip-chb" aria-pressed="false" title="Motor Voltage">Ch B</button>
+        <button type="button" id="chip-gate" class="chip chip-gate" aria-pressed="false" title="SCR Gate Pulse">G</button>
+      </div>
+    </div>
+
+    <div class="scope-screen-wrap">
+      <canvas id="scope-canvas" aria-label="Live oscilloscope waveform"></canvas>
+    </div>
+
+    <div class="scope-readouts" aria-live="off">
+      <div class="readout">
+        <span class="readout-label">RPM</span>
+        <span class="readout-value" id="readout-rpm">0</span>
+      </div>
+      <div class="readout">
+        <span class="readout-label">&alpha;</span>
+        <span class="readout-value" id="readout-alpha">--&deg;</span>
+      </div>
+      <div class="readout">
+        <span class="readout-label">V<sub>G</sub></span>
+        <span class="readout-value" id="readout-vg">4.5V</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom compact control dock -->
+  <footer class="control-dock" role="region" aria-label="Wiring and speed controls">
+    <div class="dock-row dock-row-step">
+      <button type="button" id="btn-prev" class="btn-step" aria-label="Previous wiring step">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+        <span class="step-btn-label">Prev</span>
+      </button>
+
+      <div class="step-status" id="step-label" aria-live="polite">All wired</div>
+
+      <button type="button" id="btn-next" class="btn-step" aria-label="Next wiring step">
+        <span class="step-btn-label">Next</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+
+      <button type="button" id="btn-all" class="chip chip-all is-active" aria-pressed="true" title="Show all wires and components">
+        All
+      </button>
+    </div>
+
+    <div class="dock-row dock-row-speed">
+      <label for="pot-slider" class="speed-label">Speed <span class="speed-sub">RV1 10k&Omega;</span></label>
+      <input
+        type="range"
+        id="pot-slider"
+        class="speed-slider"
+        min="0"
+        max="100"
+        step="1"
+        value="65"
+        aria-label="Speed potentiometer RV1 10 kilohm"
+      />
+      <div class="speed-badges">
+        <span class="badge badge-pct" id="pot-pct">65%</span>
+        <span class="badge badge-rpm" id="dock-rpm">0 RPM</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
