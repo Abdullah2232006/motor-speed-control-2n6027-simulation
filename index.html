@@ -87,10 +87,15 @@
         <span class="scope-title">Oscilloscope</span>
       </div>
       <div class="scope-chips" role="group" aria-label="Oscilloscope channels">
-        <button type="button" id="chip-cha" class="chip chip-cha is-active" aria-pressed="true" title="SCR Anode (Probe A)">Ch A</button>
-        <button type="button" id="chip-chb" class="chip chip-chb" aria-pressed="false" title="Motor Voltage">Ch B</button>
+        <button type="button" id="chip-cha" class="chip chip-cha is-active" aria-pressed="true" title="Voltage across SCR (Anode to GND)">Ch A</button>
+        <button type="button" id="chip-chb" class="chip chip-chb" aria-pressed="false" title="Voltage across Motor">Ch B</button>
         <button type="button" id="chip-gate" class="chip chip-gate" aria-pressed="false" title="SCR Gate Pulse">G</button>
       </div>
+    </div>
+
+    <div class="scope-legend" aria-label="Channel assignments">
+      <span class="legend-item legend-cha"><span class="legend-dot" aria-hidden="true"></span>Ch A: Voltage across SCR</span>
+      <span class="legend-item legend-chb"><span class="legend-dot" aria-hidden="true"></span>Ch B: Voltage across Motor</span>
     </div>
 
     <div class="scope-screen-wrap">
